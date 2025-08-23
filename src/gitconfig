@@ -1,0 +1,7 @@
+[user]
+        name = jesse
+        email = 110853061+jdkrensel@users.noreply.github.com
+[init]
+        defaultBranch = main
+[core]
+	editor = vim
