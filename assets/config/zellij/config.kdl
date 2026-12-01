@@ -95,6 +95,10 @@ copy_on_select true
 // Don't show the tip on startup.
 show_startup_tips false
 
+// Pin the dark theme. Without this, Zellij follows the host terminal's light/dark
+// report, which tracks the macOS appearance and not Ghostty's dark background.
+explicit_theme_hue "dark"
+
 // Snapshot the session so a reboot can rebuild it. This is NOT what restores tabs
 // after a crash or a closed window — there the server survives and the next attach
 // reconnects to the live session (see the zshrc autostart). This only covers the
