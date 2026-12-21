@@ -2,7 +2,7 @@
 
 The hook rejects a prompt (exit 2) when its text looks like PHI or pasted query
 output, and lets it through (exit 0) otherwise. A first line starting with
-"no-phi:" bypasses every check, so the user can confirm a false positive.
+"np:" bypasses every check, so the user can confirm a false positive.
 
 Pasted images are deliberately NOT gated: the [Image #N] chip passes through.
 """
@@ -53,10 +53,48 @@ def test_phi_shaped_prompt_is_rejected(prompt: str) -> None:
     assert run_guard(prompt) == 2
 
 
-@pytest.mark.parametrize("prefix", ["no-phi:", "  NO-PHI:"], ids=["plain", "indented-upper"])
-def test_no_phi_prefix_bypasses_checks(prefix: str) -> None:
-    assert run_guard(f"{prefix} cohort counts\n{TABLE}") == 0
+@pytest.mark.parametrize(
+    "first_line",
+    ["np: cohort counts", "  np: cohort counts", "np:", "np:cohort counts"],
+    ids=["plain", "indented", "alone", "no-space"],
+)
+@pytest.mark.parametrize(
+    "payload",
+    [TABLE, "patient 123-45-6789", "MRN: 1234567"],
+    ids=["bulk-table", "ssn", "mrn"],
+)
+def test_np_prefix_bypasses_checks(first_line: str, payload: str) -> None:
+    assert run_guard(f"{first_line}\n{payload}") == 0
 
 
-def test_no_phi_prefix_counts_only_on_first_line() -> None:
-    assert run_guard(f"summary\nno-phi: x\n{TABLE}") == 2
+def test_np_prefix_counts_only_on_first_line() -> None:
+    assert run_guard(f"summary\nnp: x\n{TABLE}") == 2
+
+
+@pytest.mark.parametrize(
+    "first_line",
+    [
+        "np thanks, now look at this",
+        "np",
+        "NP: Jane Smith saw the patient",
+        "np\tname\tmrn\tdob\tssn",
+        "np | a | b | c | d",
+        "np.array reshape fails",
+        "npm install fails",
+        "np-complete question",
+        "no-phi: cohort counts",
+    ],
+    ids=[
+        "bare-word",
+        "bare-alone",
+        "upper-case",
+        "tab-header",
+        "pipe-header",
+        "numpy",
+        "npm",
+        "hyphenated",
+        "old-prefix",
+    ],
+)
+def test_only_the_exact_np_colon_token_bypasses(first_line: str) -> None:
+    assert run_guard(f"{first_line}\n{TABLE}\nMRN: 1234567") == 2

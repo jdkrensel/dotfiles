@@ -10,7 +10,7 @@
 # Pair: block-phi-tool-calls.sh guards tool calls for the same reason.
 #
 # This is a confirmation gate, not a ban: if the content is genuinely not PHI,
-# recall the prompt (up-arrow) and resubmit it with "no-phi:" as the first
+# recall the prompt (up-arrow) and resubmit it with "np:" as the first
 # line's prefix to bypass all checks.
 #
 # Known limits: only sees prompt TEXT — pasted images/screenshots pass through
@@ -21,14 +21,17 @@ prompt=$(printf '%s' "$input" | jq -r '.prompt // empty')
 
 # Explicit user confirmation bypasses all checks. Only the FIRST line counts:
 # grep anchors ^ per line, so without head the token would be honoured anywhere
-# in the prompt — and "no-phi:" is an ordinary YAML key, so a pasted blob
-# containing one would silently switch off every check below.
-if printf '%s\n' "$prompt" | head -n 1 | grep -qiE '^[[:space:]]*no-phi:'; then
+# in the prompt, and a pasted blob with such a line would silently switch off
+# every check below. The token is lower-case "np" plus the colon, exactly: a
+# bare "np" opens ordinary text ("np thanks", "np array ...", a table column
+# named np) and "NP" is a nurse practitioner in a clinical note, so neither
+# proves a confirmation.
+if printf '%s\n' "$prompt" | head -n 1 | grep -qE '^[[:space:]]*np:'; then
   exit 0
 fi
 
 deny() {
-  echo "Prompt guard: $1 The prompt was NOT sent to Anthropic. If it contains no PHI, press up-arrow to recall it and resubmit prefixed with 'no-phi:'." >&2
+  echo "Prompt guard: $1 The prompt was NOT sent to Anthropic. If it contains no PHI, press up-arrow to recall it and resubmit prefixed with 'np:'." >&2
   exit 2
 }
 
