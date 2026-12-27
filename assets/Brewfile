@@ -11,6 +11,7 @@ brew "zellij"   # Multiplexer that zshrc auto-attaches to the "main" session
 brew "zsh-autosuggestions" # History and completion suggestions, sourced by zshrc
 brew "zsh-syntax-highlighting" # Command-line highlighting, sourced by zshrc
 
+cask "1password-cli" # The op command, for reading 1Password secrets from the shell
 cask "datagrip" # Database IDE
 cask "ghostty"  # Terminal emulator, configured by config/ghostty/config
 cask "zed"      # Editor, configured by config/zed (settings, keymap, theme)
