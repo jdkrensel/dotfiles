@@ -79,7 +79,7 @@ def test_resolve_distinguishes_a_pinned_collection_from_an_opt_out(tmp_path, cap
     _write(context.assets_dir / "claude" / "hooks" / "guard.py")
 
     assert resolve.run(context) == 0
-    row = next(line for line in capsys.readouterr().out.splitlines() if "guard.py" in line)
+    row = next(line for line in capsys.readouterr().out.splitlines() if "hooks/guard.py" in line)
     assert row.split()[-2:] == ["yes", "pin"]  # not "-": nothing opted out here
 
 

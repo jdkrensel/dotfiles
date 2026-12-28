@@ -159,6 +159,7 @@ HOME_GROUP = "home"
 HOME_LINKS: tuple[HomeLink, ...] = (
     HomeLink("zshrc", ".zshrc"),
     HomeLink("gitconfig", ".gitconfig"),
+    HomeLink("git/pii_guard.py", ".config/git/pii-guard"),
     HomeLink("vimrc", ".vimrc"),
     HomeLink("AGENTS.md", ".claude/CLAUDE.md"),
     HomeLink("config/starship.toml", ".config/starship.toml"),

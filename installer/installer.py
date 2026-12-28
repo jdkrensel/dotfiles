@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from . import resolver
+from . import pii_guard, resolver
 from .printer import Printer
 from .settings_merger import merge_settings
 from .symlinker import SymlinkManager
@@ -257,6 +257,9 @@ class DotfilesInstaller:
         if not self.symlinks.setup_home_links():
             return False
 
+        if not self.setup_pii_guard_config():
+            return False
+
         if not self.symlinks.setup_local_commands():
             return False
 
@@ -285,6 +288,24 @@ class DotfilesInstaller:
             return False
 
         return self.setup_claude_settings()
+
+    def setup_pii_guard_config(self) -> bool:
+        """Create the PII guard's private config if this machine has none."""
+        self.printer.print_current_step("Checking the PII guard config...")
+        path = pii_guard.config_path(self.home_dir)
+        if path.exists() or path.is_symlink():
+            self.printer.print_success(f"Keeping the existing {path}")
+            return True
+        if self.dry_run:
+            self.printer.print_info(f"Would create {path} from the template")
+            return True
+        try:
+            pii_guard.create_config(self.home_dir, self.dotfiles_dir)
+        except OSError as e:
+            self.printer.print_error(f"Could not create {path}: {e}")
+            return False
+        self.printer.print_success(f"Created {path}")
+        return True
 
     def setup_claude_settings(self) -> bool:
         """Merge the tracked shared settings fragment into each Claude profile's
@@ -358,11 +379,22 @@ class DotfilesInstaller:
         self.printer.print_success(f"Merged shared settings into {settings_path}")
         return True
 
+    def report_pii_guard(self) -> None:
+        """Say what is still missing for the PII guard. Runs last so it stays on screen."""
+        warnings = pii_guard.setup_warnings(self.home_dir, self.dotfiles_dir)
+        if not warnings:
+            self.printer.print_success("PII guard is active for pushes to GitHub")
+            return
+        self.printer.print_section_header("Action Required: PII Guard")
+        for warning in warnings:
+            self.printer.print_warning(warning)
+
     def complete_installation(self) -> bool:
         """Complete the installation process."""
         self.printer.print_section_header("Installation Complete")
         self.printer.print_success("🎉 Installation complete! 🎉")
-        
+        self.report_pii_guard()
+
         self.printer.print_current_step("Reloading shell to apply all changes...")
         # Note: This would need to be handled by the shell script wrapper
         os.execv("/bin/zsh", ["zsh"])
@@ -401,4 +433,5 @@ class DotfilesInstaller:
             return False
         self.printer.print_section_header("Dry Run Complete")
         self.printer.print_success("Re-run without --dry-run to apply.")
+        self.report_pii_guard()
         return True

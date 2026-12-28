@@ -1,0 +1,26 @@
+# Private values for the pii-guard pre-push hook, which blocks pushes to GitHub
+# that contain them. The installer copies this template to
+# ~/.config/git/pii-guard.config. Edit that copy, and never put real values in the
+# tracked template.
+#
+# Every value below is fake. To use a line, remove the # in front of it and replace
+# the value. Repeat a line to add more values. Put double quotes around a value that
+# contains # or ;
+
+[private]
+	# Values that must never be pushed. At least one is required.
+	# Phone numbers match in any punctuation. A street address matches on its house
+	# number and street name, so one line covers every way of writing it. Start it with
+	# the house number. Other values ignore case and spacing.
+	# value = someone@example.com
+	# value = +1 202 555 0123
+	# value = 123 Example Street
+
+[identity]
+	# Emails allowed as commit author, committer or tagger on this machine.
+	# GitHub noreply addresses are always allowed.
+	# allow = work-me@example.com
+
+[content]
+	# Emails and phone numbers that are safe to publish in files and commit messages.
+	# allow = maintainer@example.org

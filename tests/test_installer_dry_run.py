@@ -128,6 +128,7 @@ def test_dry_run_predicts_what_a_real_install_then_does(tmp_path, capsys):
 CONFIG_ASSETS = (
     "zshrc",
     "gitconfig",
+    "git/pii_guard.py",
     "vimrc",
     "AGENTS.md",
     "config/starship.toml",
@@ -162,6 +163,8 @@ def _installer(home: Path, dotfiles: Path, monkeypatch) -> DotfilesInstaller:
     monkeypatch.setattr("installer.installer.get_home_dir", lambda: home)
     monkeypatch.setattr("installer.installer.get_dotfiles_dir", lambda: dotfiles)
     monkeypatch.setattr("installer.symlinker.get_home_dir", lambda: home)
+    # Its own checks run Git against the real machine; see test_installer_pii_guard.py.
+    monkeypatch.setattr("installer.installer.pii_guard.setup_warnings", lambda *args: [])
     return DotfilesInstaller(dry_run=True)
 
 

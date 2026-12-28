@@ -21,6 +21,14 @@
 [push]
 	autoSetupRemote = true
 
+# Blocks a push to GitHub that contains personal data (assets/git/pii_guard.py).
+# Defined here and not through core.hooksPath, which would turn off each repo's
+# own .git/hooks and be overridden by a repo that sets its own hooksPath.
+# Needs a Git with config-based hooks; the installer warns if it is too old.
+[hook "pii-guard"]
+	event = pre-push
+	command = ~/.config/git/pii-guard
+
 # Machine-specific overrides (identity/email, work-vs-personal, etc.).
 # This file is NOT tracked in dotfiles — create it by hand on each machine.
 # A missing file is silently ignored, so an unconfigured machine has no email

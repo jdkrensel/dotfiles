@@ -97,6 +97,26 @@ The installer doesn't do these steps. Do them once per machine where the skill s
 
 Anki must be open with a profile loaded when Claude Code starts, or the `mcp__anki__` tools won't connect. The deck and note type the skill uses are created in your collection on the first add, and AnkiWeb sync carries them to other machines.
 
+### PII guard
+A global pre-push hook blocks a push to GitHub that contains personal data: emails, phone numbers, private keys, a commit email that is not on your allowlist, or any value on your private denylist. It covers every repo on the machine. Pushes to other hosts are not checked.
+
+The private values live in `~/.config/git/pii-guard.config`, which is never tracked. The installer creates that file with commented-out examples, and never overwrites it. Pushes to GitHub are blocked until it has at least one private value. Do these steps once per machine:
+
+1. Open the file.
+   ```bash
+   open -t ~/.config/git/pii-guard.config
+   ```
+2. Remove the `#` in front of each line that you need.
+3. Replace the fake values on those lines. One line for a street address covers every way of writing it, as long as it starts with the house number.
+4. Check the file.
+   ```bash
+   ~/.config/git/pii-guard --check-config
+   ```
+
+The installer prints a warning at the end if the file has no values or is invalid, or if Git is too old. The hook is defined in Git config, which Apple's `/usr/bin/git` ignores, so an app that uses that Git is not protected.
+
+If you push commits that came from another public repo, such as the upstream of a fork, trust that remote in that repo: `git config --add pii-guard.trustedRemote upstream`.
+
 ## Customization
 
 ### Startup Themes
