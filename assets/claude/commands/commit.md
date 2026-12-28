@@ -1,6 +1,6 @@
 ---
 description: Create a conventional commit
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git commit:*), Bash(git add:*), Bash(git restore:*), Agent(reviewer), Agent(reviewer-quick)
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git commit:*), Bash(git add:*), Bash(git restore:*), Bash(~/.config/git/pii-guard --check-commit:*), Agent(reviewer), Agent(reviewer-quick)
 ---
 
 ## Context
@@ -22,7 +22,8 @@ agent that hasn't seen this conversation before finalizing — you wrote this co
 you're the wrong one to catch its blind spots.
 
 1. **Pick the tier** using the rules below, then **spawn that subagent** (Agent tool)
-   and tell it exactly which files are being committed. It runs with no state from
+   and tell it exactly which files are being committed, plus the exact commit message
+   you will propose, so it can check both for PII. It runs with no state from
    this session — do NOT paste your rationale; let it inspect the diff itself.
 2. **Act on the findings**: fix anything `blocking` or `should-fix` before
    committing (this may change the files you commit). For findings you consciously
@@ -33,14 +34,30 @@ you're the wrong one to catch its blind spots.
    neither begins with `LGTM` nor itemizes findings by severity, including one
    truncated by its turn limit, and treat a subagent that fails to run at all the
    same way. Absence of findings is not a pass.
+   **A PII finding is never one to disagree with on your own**: remove the data, or ask
+   the user. Never repeat the value, in the plan or anywhere else.
+3. **Check the message and the Git identity** with the pattern guard. Pass the exact
+   proposed message on stdin:
+
+   ```bash
+   ~/.config/git/pii-guard --check-commit <<'MESSAGE'
+   type(scope): description
+   MESSAGE
+   ```
+
+   It prints a line that starts with `PASS`, or what is wrong with the values masked.
+   Any other result stops the commit: fix the message, or show the user the output if the identity or the guard's
+   config is the problem. Do not print the configured email yourself. If the message
+   changes later, run this again.
 
 **Which tier — evaluate these in order and take the first that matches:**
 
 1. **`reviewer` (full pass)** if any escalation trigger below fires. Triggers win over
-   every other rule here, including the skip branch.
-2. **Skip entirely** if the change is inert — prose docs, comments, formatting, version
-   bumps — meaning nothing about it changes behavior at runtime. Note "skipping review
-   — inert change" and proceed.
+   every other rule here, including the PII-only branch.
+2. **`reviewer-quick`, PII-only** if the change is inert — prose docs, comments, formatting, version
+   bumps — meaning nothing about it changes behavior at runtime. Tell the agent to do a
+   **PII-only** pass, and note "PII check only — inert change" in the plan. Inert text is
+   where personal details are most likely to be, so this pass is never skipped.
    **Markdown is not automatically inert in this repo**: agent, command, skill, and
    hook definitions are executable prompts, and a wrong line in one misroutes real
    work. Route those by their content like any other logic.
@@ -52,7 +69,7 @@ you're the wrong one to catch its blind spots.
 
 - adds a new **code** file, or a new **executable prompt** — an agent, command, skill,
   or hook definition — regardless of length. A genuinely inert new file (prose docs,
-  fixtures) is the one exception and may take the skip branch;
+  fixtures) is the one exception and may take the PII-only branch;
 - changes a function signature, return shape, or public interface;
 - changes control flow or error handling — new branches, changed exception paths,
   removed guards or cleanup;
@@ -72,7 +89,8 @@ Follow these rules exactly:
    If the user gave no message, write one yourself — do not ask.
 3. **No Co-Authored-By line**. Do not add any trailers to the commit message.
 4. **Show the plan first**: Before running any git commands, show the user:
-   - The review outcome from Step 0 (the reviewer's verdict and how you handled any findings), or that review was skipped and why
+   - The review outcome from Step 0 (the reviewer's verdict and how you handled any findings), or that it was a PII-only pass and why
+   - The result of the message and identity check
    - The files you will commit
    - The exact commit message
    - Then ask "Look good?" and wait for confirmation before proceeding.

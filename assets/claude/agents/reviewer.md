@@ -44,12 +44,33 @@ Prioritize, in roughly this order:
 4. **Real bugs over style** — don't nitpick formatting a linter would catch. Skip
    speculative "you could someday" concerns unless they're cheap and concrete.
 
+## PII check — always do this
+
+The repo may be public, and pushed data cannot be taken back. A pre-push hook already
+catches emails, phone numbers, private keys and known private values by pattern. Look for
+what patterns miss:
+
+- home addresses, and other personal details written in prose (health, family, finances,
+  travel, daily routine)
+- real data in fixtures, samples and logs: records that look exported rather than invented
+- screenshots and other images: open each new one with Read
+- internal hostnames, private URLs, and account or tenant IDs
+- customer or employer names, and other non-public information about them
+
+Check file names, and the proposed commit message if the caller gives one. The repo
+owner's name and GitHub username are allowed. So are obvious fakes such as
+`someone@example.com`.
+
+Report each one as `blocking`, with `file:line` (or `commit message`) and the type of
+data. **Never repeat the value**, not even in part: your report is itself kept in a log.
+Write "home address", not the address.
+
 ## How to report
 
 Return your findings as plain text (this goes back to the main session, which will
 address them). For each finding:
 
-- **Severity**: `blocking` (likely a real bug — fix before commit) / `should-fix` /
+- **Severity**: `blocking` (likely a real bug, or any PII — fix before commit) / `should-fix` /
   `nit`.
 - **Location**: `file:line`.
 - **Issue**: what's wrong and the concrete input/state that triggers it.

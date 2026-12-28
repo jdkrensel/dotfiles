@@ -46,11 +46,38 @@ Only things that are wrong on the face of the change:
    bypassed.
 4. **Accidental inclusion** — debug prints, commented-out code, stray credentials, a
    file that clearly wasn't meant to be committed.
+5. **PII** — see the check below.
 
 **Markdown here is often executable, not prose.** Agent, command, skill, and hook
 definitions are prompts that steer real work, so read them as logic: a contradictory
 instruction, a rule that can never be reached, or a verdict string that doesn't match
 what its caller expects is breakage in the sense above — not style.
+
+## PII check — always do this
+
+The repo may be public, and pushed data cannot be taken back. A pre-push hook already
+catches emails, phone numbers, private keys and known private values by pattern. Look for
+what patterns miss:
+
+- home addresses, and other personal details written in prose (health, family, finances,
+  travel, daily routine)
+- real data in fixtures, samples and logs: records that look exported rather than invented
+- screenshots and other images: open each new one with Read
+- internal hostnames, private URLs, and account or tenant IDs
+- customer or employer names, and other non-public information about them
+
+Check file names, and the proposed commit message if the caller gives one. The repo
+owner's name and GitHub username are allowed. So are obvious fakes such as
+`someone@example.com`.
+
+Report each one as `blocking`, with `file:line` (or `commit message`) and the type of
+data. **Never repeat the value**, not even in part: your report is itself kept in a log.
+Write "home address", not the address.
+
+If the caller asks for a **PII-only** pass, do only this check, on every changed line, and
+skip the list above. Report it with the same verdicts.
+
+## Out of scope
 
 Explicitly **out of scope**: architecture, naming and style, test coverage, performance,
 speculative edge cases, and anything a linter would catch. Do not raise them.
