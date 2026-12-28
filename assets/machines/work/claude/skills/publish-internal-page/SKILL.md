@@ -26,7 +26,7 @@ Consequences that guide every decision below:
 
 | | |
 |---|---|
-| Host | `ds_prod` (SSH alias), private IP `10.0.0.20`, no public IP |
+| Host | `ds_prod` (SSH alias), no public IP |
 | URL | `http://ds.prod/<area>/<page-name>` |
 | Docroot | `/srv/www` |
 | Server | Caddy, already installed, enabled at boot, uptime measured in months |
@@ -66,7 +66,7 @@ curl -sf -H "X-aws-ec2-metadata-token: $TOKEN" \
   http://169.254.169.254/latest/meta-data/public-ipv4
 ```
 
-Non-zero exit with empty output means no public IP — that is the pass. Any IP printed is a fail. A 401 means the token step failed, not that the host is private; fix the token and re-run rather than reading it as a pass. A real case: `ds_beta` showed only `10.0.0.10` locally but had public IP `203.0.113.10`, and was disqualified on that basis alone.
+Non-zero exit with empty output means no public IP — that is the pass. Any IP printed is a fail. A 401 means the token step failed, not that the host is private; fix the token and re-run rather than reading it as a pass. A real case (example IPs): `ds_beta` showed only `10.0.0.10` locally but had public IP `203.0.113.10`, and was disqualified on that basis alone.
 - [ ] An internal DNS name resolves to it from VPN clients — or a private zone exists where a one-line A record can be added. A raw private IP works as a fallback link, but a name is far more shareable.
 - [ ] Port 80 inbound is allowed from the VPN users' address space (check the security group / firewall).
 - [ ] **What already listens on port 80?** (`ss -tlnp | grep :80` on the host.) If a web server is already there, add a location/vhost to *it* instead of installing Caddy — never run two servers fighting over a port.
